@@ -1,0 +1,11 @@
+import api from './api';
+
+export const notificationService = {
+  async getAll(params?: Record<string, string>) {
+    const res = await api.get('/notifications', { params });
+    return res.data.data;
+  },
+  async markRead(id: string) { await api.patch(`/notifications/${id}/read`); },
+  async markAllRead() { await api.patch('/notifications/read-all'); },
+  async delete(id: string) { await api.delete(`/notifications/${id}`); },
+};
