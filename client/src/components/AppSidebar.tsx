@@ -23,8 +23,8 @@ export default function AppSidebar({ items, title }: Props) {
   const SidebarContent = () => (
     <div style={{
       width: w, minHeight: '100vh', height: '100%',
-      background: '#111827',
-      borderRight: '1px solid rgba(99,102,241,0.12)',
+      background: 'var(--sidebar)',
+      borderRight: '1px solid var(--border)',
       display: 'flex', flexDirection: 'column',
       transition: 'width 0.25s cubic-bezier(0.4,0,0.2,1)',
       overflow: 'hidden', flexShrink: 0, position: 'relative',
@@ -33,7 +33,7 @@ export default function AppSidebar({ items, title }: Props) {
       <div style={{
         height: 64, display: 'flex', alignItems: 'center',
         padding: collapsed ? '0 16px' : '0 16px',
-        borderBottom: '1px solid rgba(99,102,241,0.1)',
+        borderBottom: '1px solid var(--border)',
         justifyContent: 'space-between',
         flexShrink: 0,
       }}>
@@ -60,7 +60,7 @@ export default function AppSidebar({ items, title }: Props) {
           </button>
         )}
         {collapsed && (
-          <button onClick={() => setCollapsed(false)} style={{ position: 'absolute', right: -10, top: 72, background: '#1E293B', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '50%', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#a5b4fc', zIndex: 10 }}>
+          <button onClick={() => setCollapsed(false)} style={{ position: 'absolute', right: -10, top: 72, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '50%', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#a5b4fc', zIndex: 10 }}>
             <ChevronRight size={11} />
           </button>
         )}
@@ -111,12 +111,12 @@ export default function AppSidebar({ items, title }: Props) {
 
       {/* User section */}
       {user && (
-        <div style={{ padding: '12px 10px', borderTop: '1px solid rgba(99,102,241,0.1)', flexShrink: 0 }}>
+        <div style={{ padding: '12px 10px', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: collapsed ? '8px 0' : '8px 10px', justifyContent: collapsed ? 'center' : 'flex-start' }}>
-            <Avatar name={user.name} size="sm" shape="square" style={{ flexShrink: 0 } as React.CSSProperties} />
+            <Avatar name={user.name} size="sm" shape="square" />
             {!collapsed && (
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ color: '#F8FAFC', fontSize: '0.8rem', fontWeight: 600, truncate: true, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</p>
+                <p style={{ color: 'var(--text)', fontSize: '0.8rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</p>
                 <p style={{ color: '#475569', fontSize: '0.7rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
               </div>
             )}
@@ -155,7 +155,7 @@ export default function AppSidebar({ items, title }: Props) {
           <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 100 }}>
             <div style={{ position: 'relative' }}>
               <SidebarContent />
-              <button onClick={() => setMobileOpen(false)} style={{ position: 'absolute', top: 16, right: -36, background: '#1E293B', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#94A3B8' }}>
+              <button onClick={() => setMobileOpen(false)} style={{ position: 'absolute', top: 16, right: -36, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text3)' }}>
                 <X size={14} />
               </button>
             </div>

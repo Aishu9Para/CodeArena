@@ -28,7 +28,7 @@ export default function EditProblem() {
     if (!id) return;
     setSaving(true);
     try {
-      await problemService.update(id, { ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) });
+      await problemService.update(id, { ...form, difficulty: form.difficulty as 'EASY' | 'MEDIUM' | 'HARD', tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) });
       toast.success('Problem updated!');
       navigate('/organizer/problems');
     } catch { toast.error('Failed'); }

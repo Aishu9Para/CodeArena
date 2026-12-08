@@ -60,7 +60,7 @@ export default function ContestApproval() {
         <p className="text-slate-400 mt-1">Review and approve contest submissions</p>
       </div>
 
-      <div className="flex gap-1 mb-6 bg-[#1e293b] rounded-xl p-1 w-fit">
+      <div className="flex gap-1 mb-6 rounded-xl p-1 w-fit" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {[['PENDING_APPROVAL', 'Pending'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected'], ['', 'All']].map(([v, l]) => (
           <button key={v} onClick={() => setStatusFilter(v)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${statusFilter === v ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>{l}</button>

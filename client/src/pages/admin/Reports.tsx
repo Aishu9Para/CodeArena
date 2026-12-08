@@ -41,7 +41,7 @@ export default function ReportsPage() {
         <p className="text-slate-400 mt-1">Manage user, problem, and contest reports</p>
       </div>
 
-      <div className="flex gap-1 mb-6 bg-[#1e293b] rounded-xl p-1 w-fit">
+      <div className="flex gap-1 mb-6 rounded-xl p-1 w-fit" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
         {[['OPEN', 'Open'], ['RESOLVED', 'Resolved'], ['DISMISSED', 'Dismissed']].map(([v, l]) => (
           <button key={v} onClick={() => setStatusFilter(v)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${statusFilter === v ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>{l}</button>

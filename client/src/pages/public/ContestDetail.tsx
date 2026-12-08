@@ -75,7 +75,7 @@ export default function ContestDetail() {
         {/* Main */}
         <div className="lg:col-span-2">
           {/* Tabs */}
-          <div className="flex gap-1 mb-6 bg-[#1e293b] rounded-xl p-1">
+          <div className="flex gap-1 mb-6 rounded-xl p-1" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
             {(['overview', 'problems', 'announcements'] as const).map(t => (
               <button key={t} onClick={() => setActiveTab(t)}
                 className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium capitalize transition-colors ${activeTab === t ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>

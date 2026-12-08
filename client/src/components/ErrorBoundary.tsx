@@ -36,7 +36,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           }}>
             <AlertTriangle size={28} style={{ color: '#f87171' }} />
           </div>
-          <h2 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1.25rem', marginBottom: 8 }}>
+          <h2 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.25rem', marginBottom: 8 }}>
             Something went wrong
           </h2>
           <p style={{ color: '#64748B', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: 24 }}>

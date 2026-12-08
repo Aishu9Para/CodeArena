@@ -4,9 +4,9 @@ import Footer from '../components/Footer';
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="main-layout" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
       <Navbar />
-      <main className="flex-1">
+      <main id="main-content" style={{ flex: '1 1 auto' }}>
         <Outlet />
       </main>
       <Footer />

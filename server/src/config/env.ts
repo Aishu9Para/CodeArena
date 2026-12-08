@@ -19,4 +19,6 @@ export const env = {
   SMTP_USER: process.env.SMTP_USER || '',
   SMTP_PASS: process.env.SMTP_PASS || '',
   SMTP_FROM: process.env.SMTP_FROM || 'CodeArena <no-reply@codearena.dev>',
+  // Gemini AI
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
 };

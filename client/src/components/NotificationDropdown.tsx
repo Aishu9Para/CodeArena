@@ -40,17 +40,17 @@ export default function NotificationDropdown({ isOpen, onClose, notifications, u
     <div ref={ref} className="animate-scale-in" style={{
       position: 'absolute', top: 'calc(100% + 8px)', right: 0,
       width: 360, maxHeight: 480,
-      background: '#111827',
-      border: '1px solid rgba(99,102,241,0.2)',
+      background: 'var(--card)',
+      border: '1px solid var(--border)',
       borderRadius: 20,
-      boxShadow: '0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.1)',
+      boxShadow: 'var(--shadow-lg)',
       display: 'flex', flexDirection: 'column',
       zIndex: 100, overflow: 'hidden',
     }}>
       {/* Header */}
       <div style={{ padding: '14px 18px 12px', borderBottom: '1px solid rgba(99,102,241,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '0.9rem' }}>Notifications</span>
+          <span style={{ color: 'var(--text)', fontWeight: 700, fontSize: '0.9rem' }}>Notifications</span>
           {unreadCount > 0 && (
             <span style={{ background: 'linear-gradient(135deg,#6366F1,#8B5CF6)', color: '#fff', fontSize: '0.65rem', fontWeight: 700, padding: '2px 7px', borderRadius: 99 }}>
               {unreadCount}
@@ -92,7 +92,7 @@ export default function NotificationDropdown({ isOpen, onClose, notifications, u
                 <Icon size={15} style={{ color }} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ color: n.isRead ? '#94A3B8' : '#F8FAFC', fontSize: '0.8rem', fontWeight: n.isRead ? 400 : 600, lineHeight: 1.4 }}>{n.title}</p>
+                <p style={{ color: n.isRead ? 'var(--text3)' : 'var(--text)', fontSize: '0.8rem', fontWeight: n.isRead ? 400 : 600, lineHeight: 1.4 }}>{n.title}</p>
                 <p style={{ color: '#64748B', fontSize: '0.75rem', lineHeight: 1.4, marginTop: 2, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const }}>{n.message}</p>
                 <p style={{ color: '#334155', fontSize: '0.7rem', marginTop: 4 }}>{timeAgo(n.createdAt)}</p>
               </div>

@@ -36,8 +36,8 @@ export default function AnalyticsPage() {
   return (
     <div className="animate-fade-in">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Platform Analytics</h1>
-        <p className="text-slate-400 mt-1">Comprehensive platform statistics</p>
+        <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>Platform Analytics</h1>
+        <p style={{ color: 'var(--text3)', marginTop: 4 }}>Comprehensive platform statistics</p>
       </div>
 
       {/* Stats */}
@@ -51,13 +51,13 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Monthly registrations */}
         <div className="card">
-          <h3 className="text-white font-semibold mb-4">Monthly User Registrations</h3>
+          <h3 className="font-semibold mb-4" style={{ color: 'var(--text)' }}>Monthly User Registrations</h3>
           {analytics.recentUsers.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={analytics.recentUsers}>
                 <XAxis dataKey="month" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                 <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }} labelStyle={{ color: '#f1f5f9' }} />
+                <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }} labelStyle={{ color: 'var(--text2)' }} />
                 <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -66,27 +66,27 @@ export default function AnalyticsPage() {
 
         {/* User role breakdown */}
         <div className="card">
-          <h3 className="text-white font-semibold mb-4">User Roles</h3>
+          <h3 className="font-semibold mb-4" style={{ color: 'var(--text)' }}>User Roles</h3>
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={rolePie} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+              <Pie data={rolePie} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}>
                 {rolePie.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
               </Pie>
               <Legend wrapperStyle={{ color: '#94a3b8', fontSize: 12 }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }} />
+              <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }} />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
         {/* Contest status breakdown */}
         <div className="card lg:col-span-2">
-          <h3 className="text-white font-semibold mb-4">Contests by Status</h3>
+          <h3 className="font-semibold mb-4" style={{ color: 'var(--text)' }}>Contests by Status</h3>
           {contestStatusData.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={contestStatusData} layout="vertical">
                 <XAxis type="number" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                 <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} width={130} />
-                <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }} />
+                <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }} />
                 <Bar dataKey="value" radius={[0, 4, 4, 0]}>
                   {contestStatusData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                 </Bar>

@@ -15,8 +15,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 const ChartTooltip = memo(({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, padding: '8px 12px', fontSize: '0.8rem' }}>
-      <p style={{ color: '#94A3B8' }}>{label}</p>
+    <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontSize: '0.8rem' }}>
+      <p style={{ color: 'var(--text3)' }}>{label}</p>
       <p style={{ color: '#a5b4fc', fontWeight: 700 }}>{payload[0].value} registrations</p>
     </div>
   );
@@ -88,9 +88,9 @@ export default function OrganizerDashboard() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 18, marginBottom: 18 }}>
         {/* Active contests */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Trophy size={16} style={{ color: '#F59E0B' }} /> My Contests
             </h3>
             <Link to="/organizer/contests/create" className="btn-primary" style={{ fontSize: '0.75rem', padding: '5px 12px', gap: 5 }}>
@@ -113,7 +113,7 @@ export default function OrganizerDashboard() {
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                        <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.85rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
+                        <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '0.85rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
                         <span className={`badge ${cls}`} style={{ flexShrink: 0 }}>{label}</span>
                       </div>
                       <p style={{ color: '#475569', fontSize: '0.75rem' }}>{formatDateTime(c.startTime)} · {formatDuration(c.duration)}</p>
@@ -146,8 +146,8 @@ export default function OrganizerDashboard() {
         {/* Summary panel */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {/* Contest health */}
-          <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 20 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 16, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 20 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 16, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 8 }}>
               <BarChart3 size={14} style={{ color: '#8B5CF6' }} /> Contest Overview
             </h3>
             {[
@@ -158,16 +158,16 @@ export default function OrganizerDashboard() {
               <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid rgba(51,65,85,0.3)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: item.color }} />
-                  <span style={{ color: '#94A3B8', fontSize: '0.8rem' }}>{item.label}</span>
+                  <span style={{ color: 'var(--text3)', fontSize: '0.8rem' }}>{item.label}</span>
                 </div>
-                <span style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '0.9rem' }}>{item.value}</span>
+                <span style={{ color: 'var(--text)', fontWeight: 700, fontSize: '0.9rem' }}>{item.value}</span>
               </div>
             ))}
           </div>
 
           {/* Quick actions */}
-          <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 20 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 12, fontSize: '0.9rem' }}>Quick Actions</h3>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 20 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 12, fontSize: '0.9rem' }}>Quick Actions</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
                 { to: '/organizer/contests/create', label: 'Create Contest', icon: PlusCircle, color: '#6366F1' },
@@ -175,7 +175,7 @@ export default function OrganizerDashboard() {
                 { to: '/organizer/problems', label: 'Problem Bank', icon: Settings, color: '#06B6D4' },
               ].map(a => (
                 <Link key={a.to} to={a.to}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 10, background: `${a.color}10`, border: `1px solid ${a.color}20`, color: '#F8FAFC', fontSize: '0.8rem', fontWeight: 500, textDecoration: 'none', transition: 'all 0.15s' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 10, background: `${a.color}10`, border: `1px solid ${a.color}20`, color: 'var(--text)', fontSize: '0.8rem', fontWeight: 500, textDecoration: 'none', transition: 'all 0.15s' }}
                   onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = `${a.color}20`}
                   onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = `${a.color}10`}>
                   <a.icon size={14} style={{ color: a.color }} /> {a.label}
@@ -188,11 +188,11 @@ export default function OrganizerDashboard() {
 
       {/* Registration chart */}
       {trendData.length > 0 && (
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+          <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={16} style={{ color: '#22C55E' }} /> Registration Analytics
           </h3>
-          <p style={{ color: '#64748B', fontSize: '0.75rem', marginBottom: 16 }}>Participants per contest</p>
+          <p style={{ color: 'var(--text4)', fontSize: '0.75rem', marginBottom: 16 }}>Participants per contest</p>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={trendData} barSize={32}>
               <XAxis dataKey="name" stroke="transparent" tick={{ fill: '#475569', fontSize: 11 }} />

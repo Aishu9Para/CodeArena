@@ -72,15 +72,15 @@ export default function CommandPalette({ isOpen, onClose }: Props) {
       <div className="animate-scale-in" style={{
         position: 'absolute', top: '15%', left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 560,
-        background: '#111827', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 20,
-        boxShadow: '0 24px 80px rgba(0,0,0,0.6)', overflow: 'hidden',
+        background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20,
+        boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
       }}>
         {/* Search */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderBottom: '1px solid rgba(99,102,241,0.12)' }}>
           <Search size={18} style={{ color: '#6366F1', flexShrink: 0 }} />
           <input ref={inputRef} value={query} onChange={e => { setQuery(e.target.value); setSelected(0); }}
             placeholder="Search commands, pages..."
-            style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: '#F8FAFC', fontSize: '0.95rem', fontFamily: 'inherit' }} />
+            style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--text)', fontSize: '0.95rem', fontFamily: 'inherit' }} />
           <kbd style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 6, padding: '2px 6px', fontSize: '0.7rem', color: '#64748B' }}>ESC</kbd>
         </div>
 
@@ -110,7 +110,7 @@ export default function CommandPalette({ isOpen, onClose }: Props) {
                       <div style={{ width: 30, height: 30, borderRadius: 8, background: isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(51,65,85,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <cmd.icon size={14} style={{ color: isSelected ? '#a5b4fc' : '#64748B' }} />
                       </div>
-                      <span style={{ flex: 1, color: isSelected ? '#F8FAFC' : '#94A3B8', fontSize: '0.875rem', fontWeight: isSelected ? 600 : 400 }}>{cmd.label}</span>
+                      <span style={{ flex: 1, color: isSelected ? 'var(--text)' : 'var(--text3)', fontSize: '0.875rem', fontWeight: isSelected ? 600 : 400 }}>{cmd.label}</span>
                       {cmd.shortcut && <kbd style={{ background: 'rgba(51,65,85,0.5)', border: '1px solid #334155', borderRadius: 5, padding: '1px 5px', fontSize: '0.7rem', color: '#64748B' }}>{cmd.shortcut}</kbd>}
                       {isSelected && <ChevronRight size={13} style={{ color: '#6366F1' }} />}
                     </div>

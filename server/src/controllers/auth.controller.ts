@@ -11,20 +11,85 @@ import { env } from '../config/env';
 export async function register(req: Request, res: Response) {
   try {
     const { name, email, password, college } = req.body;
-    const exists = await prisma.user.findUnique({ where: { email } });
-    if (exists) return error(res, 'Email already registered', 400);
+
+    // Validate email format strictly
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!email || !emailRegex.test(email)) {
+      return error(res, 'Please enter a valid email address', 400);
+    }
+
+    // Validate name
+    if (!name || name.trim().length < 2) {
+      return error(res, 'Name must be at least 2 characters', 400);
+    }
+
+    // Validate password
+    if (!password || password.length < 8) {
+      return error(res, 'Password must be at least 8 characters', 400);
+    }
+
+    const exists = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
+    if (exists) return error(res, 'This email is already registered. Please sign in.', 400);
 
     const hashed = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
       data: {
-        name,
-        email,
+        name: name.trim(),
+        email: email.toLowerCase().trim(),
         password: hashed,
-        college,
+        college: college?.trim() || null,
         profile: { create: {} },
       },
       select: { id: true, name: true, email: true, role: true, college: true, createdAt: true },
     });
+
+    // Send welcome email (non-blocking — won't fail registration if email fails)
+    sendMail(
+      user.email,
+      '🎉 Welcome to CodeArena!',
+      `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0B1120; color: #F8FAFC; padding: 32px; border-radius: 16px;">
+        <div style="text-align: center; margin-bottom: 32px;">
+          <h1 style="color: #6366F1; font-size: 2rem; margin: 0;">CodeArena</h1>
+          <p style="color: #94A3B8; margin-top: 8px;">Competitive Programming Platform</p>
+        </div>
+        
+        <h2 style="color: #F8FAFC;">Welcome, ${user.name}! 🚀</h2>
+        
+        <p style="color: #CBD5E1; line-height: 1.7;">
+          Your CodeArena account has been created successfully. You're now ready to participate in coding contests, solve problems, and compete with students across India!
+        </p>
+
+        <div style="background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; padding: 20px; margin: 24px 0;">
+          <h3 style="color: #a5b4fc; margin: 0 0 12px;">What you can do:</h3>
+          <ul style="color: #CBD5E1; line-height: 2; padding-left: 20px; margin: 0;">
+            <li>🏆 Register for upcoming coding contests</li>
+            <li>💡 Solve problems with AI-powered hints</li>
+            <li>📊 Track your progress on the leaderboard</li>
+            <li>🏅 Earn certificates for participation</li>
+          </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 28px;">
+          <a href="${env.FRONTEND_URL}/contests" 
+             style="background: linear-gradient(135deg, #6366F1, #8B5CF6); color: white; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: bold; display: inline-block;">
+            Browse Contests →
+          </a>
+        </div>
+
+        <p style="color: #475569; font-size: 0.8rem; text-align: center; margin-top: 32px;">
+          You registered with: ${user.email}<br/>
+          If you didn't create this account, please ignore this email.
+        </p>
+
+        <div style="border-top: 1px solid rgba(99,102,241,0.2); margin-top: 24px; padding-top: 16px; text-align: center;">
+          <p style="color: #334155; font-size: 0.75rem; margin: 0;">
+            © ${new Date().getFullYear()} CodeArena • The modern contest platform for colleges
+          </p>
+        </div>
+      </div>
+      `
+    ).catch(err => console.log('[Welcome email skipped]', err?.message));
 
     const token = signToken({ userId: user.id, role: user.role, email: user.email });
     return success(res, { user, token }, 'Registration successful', 201);

@@ -22,7 +22,7 @@ export default function TopBar({ title, subtitle, breadcrumbs, actions }: Props)
         justifyContent: 'space-between',
         gap: '16px',
         padding: '0 0 24px',
-        borderBottom: '1px solid rgba(51,65,85,0.5)',
+        borderBottom: '1px solid var(--border)',
         marginBottom: '28px',
         flexWrap: 'wrap',
       }}
@@ -38,7 +38,7 @@ export default function TopBar({ title, subtitle, breadcrumbs, actions }: Props)
           style={{
             fontSize: '1.5rem',
             fontWeight: 700,
-            color: '#F8FAFC',
+            color: 'var(--text)',
             lineHeight: 1.25,
             letterSpacing: '-0.02em',
           }}
@@ -49,7 +49,7 @@ export default function TopBar({ title, subtitle, breadcrumbs, actions }: Props)
           <p
             style={{
               fontSize: '0.875rem',
-              color: '#94A3B8',
+              color: 'var(--text3)',
               marginTop: 4,
               lineHeight: 1.5,
             }}

@@ -11,6 +11,20 @@ export interface User {
   isBlocked: boolean;
   createdAt: string;
   profile?: Profile | null;
+  // populated by profile endpoints
+  registrations?: Array<{
+    id: string;
+    contestId: string;
+    contest: { id: string; title: string; status: string; startTime: string; endTime: string };
+  }>;
+  certificates?: Array<{
+    id: string;
+    contestId: string;
+    rank: number | null;
+    score: number | null;
+    issuedAt: string;
+    contest: { id: string; title: string };
+  }>;
 }
 
 export interface Profile {
@@ -52,6 +66,7 @@ export interface Contest {
   organizer: { id: string; name: string; college?: string | null };
   status: ContestStatus;
   visibility: ContestVisibility;
+  accessPassword?: string | null;
   startTime: string;
   endTime: string;
   duration: number;

@@ -75,7 +75,7 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-1 flex-1 justify-center">
           {navLinks.map(l => (
             <Link key={l.to} to={l.to}
-              className={`relative px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${isActive(l.to) ? 'text-white' : 'text-[#94A3B8] hover:text-white'}`}>
+              className={`relative px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${isActive(l.to) ? 'text-[#a5b4fc]' : 'text-[#94A3B8] hover:text-[#f1f5f9]'}`}>
               {isActive(l.to) && <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-[rgba(99,102,241,0.2)] to-[rgba(139,92,246,0.15)] border border-[rgba(99,102,241,0.3)]" />}
               <span className="relative">{l.label}</span>
               {!isActive(l.to) && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] rounded-full transition-all duration-200 group-hover:w-4/5" />}
@@ -87,8 +87,8 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5">
           {/* Ctrl+K */}
           <button onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))}
-            className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl text-[#475569] hover:text-[#94A3B8] transition-colors border border-[#1e293b] hover:border-[rgba(99,102,241,0.2)]"
-            style={{ fontSize: '0.75rem', background: 'rgba(30,41,59,0.4)' }}>
+            className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl transition-colors"
+            style={{ fontSize: '0.75rem', background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text4)' }}>
             <Search size={13} />
             <kbd style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 4, padding: '1px 4px', fontSize: '0.65rem' }}>⌘K</kbd>
           </button>
@@ -118,18 +118,19 @@ export default function Navbar() {
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-xs font-bold text-white shadow-sm">
                     {user.name[0].toUpperCase()}
                   </div>
-                  <span className="text-sm text-white font-medium max-w-24 truncate">{user.name.split(' ')[0]}</span>
+          <span className="text-sm font-medium max-w-24 truncate" style={{ color: 'var(--text)' }}>{user.name.split(' ')[0]}</span>
                   <ChevronDown size={13} className={`text-[#94A3B8] transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-[#111827] border border-[rgba(99,102,241,0.2)] rounded-2xl shadow-2xl overflow-hidden z-50 animate-scale-in">
-                    <div className="px-4 py-3.5 border-b border-[rgba(99,102,241,0.15)]" style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05))' }}>
-                      <p className="text-white font-semibold text-sm truncate">{user.name}</p>
-                      <p className="text-[#64748B] text-xs truncate mt-0.5">{user.email}</p>
+                  <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl shadow-2xl overflow-hidden z-50 animate-scale-in"
+                    style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
+                    <div className="px-4 py-3.5 border-b" style={{ borderColor: 'var(--border)', background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05))' }}>
+                      <p className="font-semibold text-sm truncate" style={{ color: 'var(--text)' }}>{user.name}</p>
+                      <p className="text-xs truncate mt-0.5" style={{ color: 'var(--text4)' }}>{user.email}</p>
                       <span className={`badge mt-2 inline-flex ${user.role === 'ADMIN' ? 'badge-red' : user.role === 'ORGANIZER' ? 'badge-purple' : 'badge-indigo'}`}>{user.role}</span>
                     </div>
                     <div className="p-2">
-                      <Link to="/profile" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-[#CBD5E1] hover:text-white hover:bg-[rgba(99,102,241,0.1)] rounded-xl transition-all duration-150">
+                      <Link to="/profile" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all duration-150 hover:bg-[rgba(99,102,241,0.1)]" style={{ color: 'var(--text2)' }}>
                         <User size={14} className="text-[#6366F1]" /> Profile
                       </Link>
                       <button onClick={handleLogout} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-all duration-150">
@@ -155,7 +156,8 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-[rgba(99,102,241,0.15)] bg-[#111827]/95 backdrop-blur-xl px-4 py-4 space-y-1 animate-slide-down">
+        <div className="md:hidden border-t animate-slide-down px-4 py-4 space-y-1"
+          style={{ borderColor: 'var(--border)', background: 'var(--sidebar)', backdropFilter: 'blur(20px)' }}>
           {navLinks.map(l => (
             <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)}
               className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive(l.to) ? 'text-[#a5b4fc] bg-[rgba(99,102,241,0.15)] border border-[rgba(99,102,241,0.25)]' : 'text-[#94A3B8] hover:text-white hover:bg-white/5'}`}>

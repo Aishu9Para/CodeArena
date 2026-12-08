@@ -35,7 +35,7 @@ type SecurityForm = z.infer<typeof securitySchema>;
 function Field({ label, error, hint, children, required }: { label: string; error?: string; hint?: string; children: React.ReactNode; required?: boolean }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text2)', marginBottom: 6 }}>
         {label}{required && <span style={{ color: '#EF4444', marginLeft: 3 }}>*</span>}
       </label>
       {children}
@@ -45,7 +45,7 @@ function Field({ label, error, hint, children, required }: { label: string; erro
         </p>
       )}
       {hint && !error && (
-        <p style={{ color: '#475569', fontSize: '0.75rem', marginTop: 5 }}>{hint}</p>
+        <p style={{ color: 'var(--text4)', fontSize: '0.75rem', marginTop: 5 }}>{hint}</p>
       )}
     </div>
   );
@@ -137,7 +137,7 @@ export default function Settings() {
     finally { setAvatarUploading(false); }
   };
 
-  const inputStyle = { width: '100%', background: 'rgba(11,17,32,0.8)', border: '1px solid #334155', borderRadius: 10, padding: '0.65rem 0.9rem', color: '#F8FAFC', fontSize: '0.875rem', outline: 'none', fontFamily: 'inherit', transition: 'all 0.18s' };
+  const inputStyle = { width: '100%', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '0.65rem 0.9rem', color: 'var(--text)', fontSize: '0.875rem', outline: 'none', fontFamily: 'inherit', transition: 'all 0.18s' };
 
   return (
     <div className="animate-fade-in" style={{ maxWidth: 900 }}>
@@ -146,7 +146,7 @@ export default function Settings() {
       <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 24 }}>
         {/* Sidebar nav */}
         <nav aria-label="Settings navigation">
-          <div style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.12)', borderRadius: 16, padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 16, padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {TABS.map(t => (
               <button key={t.key} onClick={() => setTab(t.key)}
                 aria-current={tab === t.key ? 'page' : undefined}
@@ -171,8 +171,8 @@ export default function Settings() {
           {/* ── Profile ── */}
           {tab === 'profile' && (
             <form onSubmit={profileForm.handleSubmit(onProfileSave)}>
-              <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 28 }}>
-                <h2 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1.1rem', marginBottom: 24 }}>Profile Information</h2>
+              <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 28 }}>
+                <h2 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.1rem', marginBottom: 24 }}>Profile Information</h2>
 
                 {profileSuccess && <Alert type="success" message="Profile updated successfully!" className="mb-5" />}
 
@@ -188,7 +188,7 @@ export default function Settings() {
                     <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload avatar" onChange={handleAvatarChange} />
                   </div>
                   <div>
-                    <p style={{ color: '#F8FAFC', fontWeight: 600, marginBottom: 4 }}>{user?.name}</p>
+                    <p style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 4 }}>{user?.name}</p>
                     <p style={{ color: '#64748B', fontSize: '0.8rem' }}>PNG, JPG or WebP — max 2MB</p>
                     {avatarUploading && <p style={{ color: '#a5b4fc', fontSize: '0.75rem', marginTop: 4 }}>Uploading…</p>}
                   </div>
@@ -247,9 +247,9 @@ export default function Settings() {
 
           {/* ── Appearance ── */}
           {tab === 'theme' && (
-            <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 28 }}>
-              <h2 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Appearance</h2>
-              <p style={{ color: '#64748B', fontSize: '0.875rem', marginBottom: 24 }}>Choose how CodeArena looks for you</p>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 28 }}>
+              <h2 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Appearance</h2>
+              <p style={{ color: 'var(--text4)', fontSize: '0.875rem', marginBottom: 24 }}>Choose how CodeArena looks for you</p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 32 }}>
                 {([
@@ -268,8 +268,8 @@ export default function Settings() {
                         transition: 'all 0.2s',
                       }}>
                       <opt.icon size={28} style={{ color: isActive ? '#a5b4fc' : '#475569', margin: '0 auto 10px' }} />
-                      <p style={{ color: isActive ? '#F8FAFC' : '#94A3B8', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>{opt.label}</p>
-                      <p style={{ color: '#475569', fontSize: '0.75rem' }}>{opt.desc}</p>
+                      <p style={{ color: isActive ? 'var(--text)' : 'var(--text3)', fontWeight: 600, fontSize: '0.875rem', marginBottom: 4 }}>{opt.label}</p>
+                      <p style={{ color: 'var(--text4)', fontSize: '0.75rem' }}>{opt.desc}</p>
                       {isActive && <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366F1', margin: '10px auto 0', boxShadow: '0 0 8px rgba(99,102,241,0.6)' }} />}
                     </button>
                   );
@@ -290,9 +290,9 @@ export default function Settings() {
 
           {/* ── Notifications ── */}
           {tab === 'notifications' && (
-            <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 28 }}>
-              <h2 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Notification Preferences</h2>
-              <p style={{ color: '#64748B', fontSize: '0.875rem', marginBottom: 24 }}>Control which notifications you receive</p>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 28 }}>
+              <h2 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Notification Preferences</h2>
+              <p style={{ color: 'var(--text4)', fontSize: '0.875rem', marginBottom: 24 }}>Control which notifications you receive</p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {NOTIF_OPTIONS.map(opt => (
@@ -301,7 +301,7 @@ export default function Settings() {
                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(99,102,241,0.06)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'rgba(11,17,32,0.4)'}>
                     <div>
-                      <p style={{ color: '#F8FAFC', fontSize: '0.875rem', fontWeight: 500, marginBottom: 2 }}>{opt.label}</p>
+                      <p style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 500, marginBottom: 2 }}>{opt.label}</p>
                       <p style={{ color: '#475569', fontSize: '0.75rem' }}>{opt.hint}</p>
                     </div>
                     <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -335,9 +335,9 @@ export default function Settings() {
           {/* ── Security ── */}
           {tab === 'security' && (
             <form onSubmit={secForm.handleSubmit(onSecuritySave)}>
-              <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 28 }}>
-                <h2 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Change Password</h2>
-                <p style={{ color: '#64748B', fontSize: '0.875rem', marginBottom: 24 }}>Keep your account secure with a strong password</p>
+              <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 28 }}>
+                <h2 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1.1rem', marginBottom: 8 }}>Change Password</h2>
+                <p style={{ color: 'var(--text4)', fontSize: '0.875rem', marginBottom: 24 }}>Keep your account secure with a strong password</p>
 
                 {secSuccess && <Alert type="success" message="Password changed successfully! Please use your new password next time you sign in." className="mb-5" />}
 

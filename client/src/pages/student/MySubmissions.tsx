@@ -6,9 +6,7 @@ import { getSubmissionStatusBadge, formatDateTime } from '../../utils/helpers';
 import SearchBar from '../../components/ui/SearchBar';
 import Pagination from '../../components/ui/Pagination';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import EmptyState from '../../components/ui/EmptyState';
 import { EmptySubmissions } from '../../components/ui/EmptyStates';
-
 import { SubmissionsSkeleton } from '../../components/ui/PageSkeletons';
 
 export default function MySubmissions() {
@@ -22,28 +20,31 @@ export default function MySubmissions() {
   useEffect(() => {
     setLoading(true);
     submissionService.getMySubmissions({ page: String(page), limit: '20' })
-      .then(d => { setSubmissions(d.submissions); setTotal(d.total); setTotalPages(d.totalPages); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then(d => { setSubmissions(d.submissions || []); setTotal(d.total || 0); setTotalPages(d.totalPages || 1); })
+      .catch(() => {}).finally(() => setLoading(false));
   }, [page]);
 
   const filtered = search
-    ? submissions.filter(s => s.problem?.title?.toLowerCase().includes(search.toLowerCase()) || s.language.toLowerCase().includes(search.toLowerCase()))
+    ? submissions.filter(s =>
+        s.problem?.title?.toLowerCase().includes(search.toLowerCase()) ||
+        s.language.toLowerCase().includes(search.toLowerCase()))
     : submissions;
 
   return (
     <div className="animate-fade-in">
-      <div className="flex items-center justify-between mb-6">
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 className="text-2xl font-bold text-white">My Submissions</h1>
-          <p className="text-slate-400 mt-1">{total} total submissions</p>
+          <h1 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: '1.6rem', letterSpacing: '-.03em', marginBottom: 4 }}>
+            My Submissions
+          </h1>
+          <p style={{ color: 'var(--text4)', fontSize: '.9rem' }}>{total} total submissions</p>
         </div>
-        <SearchBar value={search} onChange={setSearch} placeholder="Filter by problem..." className="w-64" />
+        <SearchBar value={search} onChange={setSearch} placeholder="Filter by problem or language…" className="w-72" />
       </div>
 
-      {loading ? <SubmissionsSkeleton /> : filtered.length === 0 ? (
-        <EmptySubmissions />
-      ) : (
+      {loading ? <SubmissionsSkeleton /> :
+       filtered.length === 0 ? <EmptySubmissions /> : (
         <>
           <div className="table-wrapper">
             <table>
@@ -53,7 +54,7 @@ export default function MySubmissions() {
                   <th>Contest</th>
                   <th>Language</th>
                   <th>Status</th>
-                  <th>Score</th>
+                  <th style={{ textAlign: 'right' }}>Score</th>
                   <th>Submitted</th>
                 </tr>
               </thead>
@@ -62,12 +63,12 @@ export default function MySubmissions() {
                   const { label, cls } = getSubmissionStatusBadge(s.status);
                   return (
                     <tr key={s.id}>
-                      <td className="font-medium text-white">{s.problem?.title || '—'}</td>
-                      <td className="text-slate-400">{s.contest?.title || '—'}</td>
+                      <td style={{ fontWeight: 600, color: 'var(--text)' }}>{s.problem?.title || '—'}</td>
+                      <td style={{ color: 'var(--text3)', fontSize: '.82rem' }}>{s.contest?.title || '—'}</td>
                       <td><span className="badge badge-gray">{s.language}</span></td>
                       <td><span className={`badge ${cls}`}>{label}</span></td>
-                      <td className={`font-mono ${s.status === 'ACCEPTED' ? 'text-green-400' : 'text-slate-500'}`}>{s.score}</td>
-                      <td className="text-slate-400">{formatDateTime(s.submittedAt)}</td>
+                      <td style={{ textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontWeight: 700, color: s.status === 'ACCEPTED' ? '#22c55e' : 'var(--text4)' }}>{s.score}</td>
+                      <td style={{ color: 'var(--text4)', fontSize: '.8rem' }}>{formatDateTime(s.submittedAt)}</td>
                     </tr>
                   );
                 })}

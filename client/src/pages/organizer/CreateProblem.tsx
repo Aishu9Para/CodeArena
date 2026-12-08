@@ -4,15 +4,15 @@ import { PlusCircle, Trash2, Save } from 'lucide-react';
 import { problemService } from '../../services/problem.service';
 import toast from 'react-hot-toast';
 
-interface Example { input: string; output: string; explanation: string }
-interface TestCase { input: string; output: string; isHidden: boolean; points: number }
+interface Example { input: string; output: string; explanation: string; }
+interface TestCase { input: string; output: string; isHidden: boolean; points: number; }
 
 export default function CreateProblem() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: '', description: '', inputFormat: '', outputFormat: '',
-    constraints: '', explanation: '', difficulty: 'MEDIUM', tags: '',
+    constraints: '', explanation: '', difficulty: 'MEDIUM' as const, tags: '',
     maxScore: 100, timeLimit: 2, memoryLimit: 256, isPublic: false,
   });
   const [examples, setExamples] = useState<Example[]>([{ input: '', output: '', explanation: '' }]);
@@ -21,19 +21,34 @@ export default function CreateProblem() {
   const setField = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }));
 
   const handleSubmit = async () => {
-    if (!form.title || !form.description) { toast.error('Title and description are required'); return; }
+    if (!form.title || !form.description) {
+      toast.error('Title and description are required');
+      return;
+    }
+
     setSaving(true);
+
     try {
       await problemService.create({
         ...form,
         tags: form.tags.split(',').map(t => t.trim()).filter(Boolean),
-        examples: examples.filter(e => e.input),
+        examples: examples
+          .filter(e => e.input)
+          .map((e, index) => ({
+            ...e,
+            id: crypto.randomUUID(),
+            orderIndex: index,
+          })),
         testCases,
       });
+
       toast.success('Problem created!');
       navigate('/organizer/problems');
-    } catch { toast.error('Failed to create'); }
-    finally { setSaving(false); }
+    } catch {
+      toast.error('Failed to create');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const addExample = () => setExamples(e => [...e, { input: '', output: '', explanation: '' }]);

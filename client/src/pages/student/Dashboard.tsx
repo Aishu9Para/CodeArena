@@ -1,40 +1,39 @@
 import { useEffect, useState, memo } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, Code2, Award, Calendar, ChevronRight, Activity, Zap, ArrowUpRight, Clock, TrendingUp, Flame, Star } from 'lucide-react';
+import {
+  Trophy, Code2, Award, Calendar, ChevronRight,
+  Activity, Zap, ArrowUpRight, Clock, TrendingUp, Flame, Star,
+  BookOpen, Target
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { contestService } from '../../services/contest.service';
 import { submissionService } from '../../services/submission.service';
 import { profileService } from '../../services/profile.service';
-import StatsCard from '../../components/ui/StatsCard';
-import TopBar from '../../components/ui/TopBar';
+import AnimatedCounter from '../../components/ui/AnimatedCounter';
 import ProgressBar from '../../components/ui/ProgressBar';
 import Avatar from '../../components/ui/Avatar';
-import AnimatedCounter from '../../components/ui/AnimatedCounter';
 import { getContestStatusBadge, formatDateTime, getSubmissionStatusBadge, timeAgo } from '../../utils/helpers';
 import { Registration, Submission } from '../../types';
-import { DashboardSkeleton } from '../../components/ui/SkeletonLoader';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
-const ChartTooltip = memo(({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) => {
+const ChartTip = memo(({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, padding: '8px 12px', fontSize: '0.8rem' }}>
-      <p style={{ color: '#94A3B8' }}>{label}</p>
+    <div style={{ background: 'var(--card2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontSize: '.8rem' }}>
+      <p style={{ color: 'var(--text3)', marginBottom: 2 }}>{label}</p>
       <p style={{ color: '#a5b4fc', fontWeight: 700 }}>{payload[0].value} solved</p>
     </div>
   );
 });
 
-// compute streak from submissions
-function computeStreak(submissions: Submission[]): number {
-  if (!submissions.length) return 0;
-  const days = [...new Set(submissions.map(s => s.submittedAt.split('T')[0]))].sort().reverse();
+function computeStreak(subs: Submission[]): number {
+  if (!subs.length) return 0;
+  const days = [...new Set(subs.map(s => s.submittedAt.split('T')[0]))].sort().reverse();
   let streak = 0;
-  const today = new Date().toISOString().split('T')[0];
-  let cursor = today;
-  for (const day of days) {
-    if (day === cursor) { streak++; const d = new Date(cursor); d.setDate(d.getDate() - 1); cursor = d.toISOString().split('T')[0]; }
-    else if (day < cursor) break;
+  let cursor = new Date().toISOString().split('T')[0];
+  for (const d of days) {
+    if (d === cursor) { streak++; const dt = new Date(cursor); dt.setDate(dt.getDate() - 1); cursor = dt.toISOString().split('T')[0]; }
+    else if (d < cursor) break;
   }
   return streak;
 }
@@ -61,261 +60,272 @@ export default function StudentDashboard() {
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <DashboardSkeleton />;
-
   const now = Date.now();
   const running  = regs.filter(r => { const s = new Date(r.contest!.startTime).getTime(), e = new Date(r.contest!.endTime).getTime(); return now >= s && now <= e; });
   const upcoming = regs.filter(r => new Date(r.contest!.startTime).getTime() > now);
   const completed = regs.filter(r => new Date(r.contest!.endTime).getTime() < now);
   const streak = computeStreak(allSubs);
-  const acceptedSubs = allSubs.filter(s => s.status === 'ACCEPTED').length;
   const nextMilestone = Math.ceil((stats.totalSolved + 1) / 10) * 10;
-  const progressToMilestone = stats.totalSolved > 0 ? ((stats.totalSolved % 10) / 10) * 100 : 0;
+  const progress = stats.totalSolved > 0 ? ((stats.totalSolved % 10) / 10) * 100 : 0;
 
-  // Weekly solve trend (last 7 days)
   const weekData = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
     const ds = d.toISOString().split('T')[0];
     return { day: d.toLocaleDateString('en', { weekday: 'short' }), solved: allSubs.filter(s => s.submittedAt.startsWith(ds) && s.status === 'ACCEPTED').length };
   });
 
-  // Badges earned
-  const badges = [
-    stats.totalSolved >= 1  && { icon: '🎯', label: 'First Blood' },
-    stats.totalSolved >= 10 && { icon: '💪', label: 'Problem Crusher' },
-    stats.totalContests >= 1 && { icon: '🏟️', label: 'Contestant' },
-    stats.totalCerts >= 1   && { icon: '🏅', label: 'Certified' },
-    streak >= 3             && { icon: '🔥', label: `${streak}-Day Streak` },
-  ].filter(Boolean) as { icon: string; label: string }[];
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="card" style={{ height: 96 }}>
+              <div className="skeleton" style={{ height: 12, width: '50%', marginBottom: 10 }} />
+              <div className="skeleton" style={{ height: 24, width: '70%' }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="card" style={{ height: 200 }}>
+              <div className="skeleton" style={{ height: 16, width: '40%', marginBottom: 16 }} />
+              <div className="skeleton" style={{ height: 12, marginBottom: 8 }} />
+              <div className="skeleton" style={{ height: 12, width: '80%' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in">
-      <TopBar
-        title={`Welcome back, ${user?.name?.split(' ')[0]}! 👋`}
-        subtitle="Your coding journey at a glance"
-        breadcrumbs={[{ label: 'Dashboard' }]}
-        actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Link to="/contests" className="btn-secondary" style={{ fontSize: '0.8rem', padding: '7px 14px' }}>Browse Contests</Link>
-            <Link to="/profile" className="btn-primary" style={{ fontSize: '0.8rem', padding: '7px 14px', gap: 6 }}>
-              <Avatar name={user?.name || 'U'} size="xs" /> Profile
-            </Link>
+      {/* ── Greeting bar (CodeChef-style) ── */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 16,
+        padding: '18px 24px', borderRadius: 16, marginBottom: 24,
+        background: 'linear-gradient(135deg, rgba(99,102,241,.15), rgba(139,92,246,.1), rgba(6,182,212,.07))',
+        border: '1px solid rgba(99,102,241,.2)',
+      }}>
+        <Avatar name={user?.name || 'U'} size="md" shape="square" />
+        <div style={{ flex: 1 }}>
+          <p style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: '1.1rem' }}>
+            Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}, {user?.name?.split(' ')[0]}! 👋
+          </p>
+          <p style={{ color: 'var(--text3)', fontSize: '.85rem' }}>Welcome back to CodeArena — continue your journey</p>
+        </div>
+        {streak > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', background: 'rgba(245,158,11,.12)', border: '1px solid rgba(245,158,11,.25)', borderRadius: 12 }}>
+            <Flame size={18} style={{ color: '#f59e0b' }} />
+            <div>
+              <p style={{ color: '#fcd34d', fontWeight: 700, fontSize: '.9rem' }}>{streak} Day Streak!</p>
+              <p style={{ color: 'var(--text4)', fontSize: '.72rem' }}>Keep it going</p>
+            </div>
           </div>
-        }
-      />
+        )}
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Link to="/contests" className="btn btn-primary btn-sm">Browse Contests</Link>
+          <Link to="/my-contests" className="btn btn-secondary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>My Contests</Link>
+        </div>
+      </div>
 
-      {/* Streak banner */}
-      {streak >= 1 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', background: 'linear-gradient(135deg, rgba(245,158,11,0.12), rgba(239,68,68,0.08))', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 14, marginBottom: 20 }}>
-          <Flame size={20} style={{ color: '#F59E0B' }} />
-          <div style={{ flex: 1 }}>
-            <p style={{ color: '#fcd34d', fontWeight: 700, fontSize: '0.9rem' }}>🔥 {streak}-day submission streak!</p>
-            <p style={{ color: '#94A3B8', fontSize: '0.75rem' }}>Keep it up — solve at least one problem today to extend your streak</p>
+      {/* ── Stats row ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 24 }} className="stats-4">
+        {[
+          { icon: Trophy, label: 'Contests', value: stats.totalContests, color: '#6366f1', light: 'rgba(99,102,241,.1)' },
+          { icon: Code2,  label: 'Solved',   value: stats.totalSolved,   color: '#06b6d4', light: 'rgba(6,182,212,.1)'  },
+          { icon: Award,  label: 'Certs',    value: stats.totalCerts,    color: '#8b5cf6', light: 'rgba(139,92,246,.1)' },
+          { icon: Flame,  label: 'Streak',   value: streak,              color: '#f59e0b', light: 'rgba(245,158,11,.1)' },
+        ].map(({ icon: Icon, label, value, color, light }) => (
+          <div key={label} className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px' }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: light, border: `1px solid ${color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon size={20} style={{ color }} />
+            </div>
+            <div>
+              <p style={{ color: 'var(--text3)', fontSize: '.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</p>
+              <p style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: '1.6rem', lineHeight: 1, color }}>
+                <AnimatedCounter value={value} />
+              </p>
+            </div>
           </div>
-          <Link to="/contests" style={{ color: '#F59E0B', fontSize: '0.8rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
-            Solve now <ChevronRight size={13} />
-          </Link>
-        </div>
-      )}
-
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }} className="stats-grid-4">
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Trophy size={20} style={{ color: '#6366F1' }} />
-          </div>
-          <div>
-            <p style={{ color: '#94A3B8', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Contests</p>
-            <p style={{ color: '#a5b4fc', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1 }}><AnimatedCounter value={stats.totalContests} /></p>
-          </div>
-        </div>
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(6,182,212,0.12)', border: '1px solid rgba(6,182,212,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Code2 size={20} style={{ color: '#06B6D4' }} />
-          </div>
-          <div>
-            <p style={{ color: '#94A3B8', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Solved</p>
-            <p style={{ color: '#67e8f9', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1 }}><AnimatedCounter value={stats.totalSolved} /></p>
-          </div>
-        </div>
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Award size={20} style={{ color: '#8B5CF6' }} />
-          </div>
-          <div>
-            <p style={{ color: '#94A3B8', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Certificates</p>
-            <p style={{ color: '#c4b5fd', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1 }}><AnimatedCounter value={stats.totalCerts} /></p>
-          </div>
-        </div>
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 20px' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Flame size={20} style={{ color: '#F59E0B' }} />
-          </div>
-          <div>
-            <p style={{ color: '#94A3B8', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Streak</p>
-            <p style={{ color: '#fcd34d', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1 }}><AnimatedCounter value={streak} suffix=" 🔥" /></p>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Progress to milestone */}
       {stats.totalSolved > 0 && (
         <div className="card" style={{ marginBottom: 20, padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Star size={14} style={{ color: '#F59E0B' }} /> Progress to next milestone
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <p style={{ fontWeight: 600, fontSize: '.875rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Target size={15} style={{ color: '#6366f1' }} /> Progress to next milestone
             </p>
-            <span style={{ color: '#a5b4fc', fontSize: '0.8rem', fontWeight: 700 }}>{stats.totalSolved} / {nextMilestone} solved</span>
+            <span style={{ color: '#a5b4fc', fontSize: '.8rem', fontWeight: 700, fontFamily: "'JetBrains Mono',monospace" }}>
+              {stats.totalSolved} / {nextMilestone} solved
+            </span>
           </div>
-          <ProgressBar value={progressToMilestone} color="primary" size="md" animated />
+          <ProgressBar value={progress} color="primary" size="md" animated />
         </div>
       )}
 
+      {/* Main 2-col grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
-        {/* Weekly solve trend */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <TrendingUp size={15} style={{ color: '#22C55E' }} /> Weekly Progress
-          </h3>
-          <p style={{ color: '#64748B', fontSize: '0.75rem', marginBottom: 14 }}>Problems solved this week</p>
-          <ResponsiveContainer width="100%" height={130}>
-            <AreaChart data={weekData}>
-              <defs>
-                <linearGradient id="solveGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#22C55E" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="day" stroke="transparent" tick={{ fill: '#475569', fontSize: 10 }} />
-              <YAxis stroke="transparent" tick={{ fill: '#475569', fontSize: 10 }} allowDecimals={false} />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(34,197,94,0.05)' }} />
-              <Area type="monotone" dataKey="solved" stroke="#22C55E" strokeWidth={2} fill="url(#solveGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
 
-        {/* Badges earned */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Star size={15} style={{ color: '#F59E0B' }} /> Your Achievements
-          </h3>
-          {badges.length > 0 ? (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {badges.map(b => (
-                <div key={b.label} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 20 }}>
-                  <span style={{ fontSize: '1.1rem' }}>{b.icon}</span>
-                  <span style={{ color: '#a5b4fc', fontSize: '0.75rem', fontWeight: 600 }}>{b.label}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p style={{ color: '#475569', fontSize: '0.875rem' }}>Complete challenges to earn badges!</p>
-          )}
-          <Link to="/profile#badges" style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 14, color: '#6366F1', fontSize: '0.8rem', textDecoration: 'none' }}>
-            View all badges <ArrowUpRight size={12} />
-          </Link>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
-        {/* Live Contests */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
+        {/* Live contests */}
+        <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Activity size={15} style={{ color: '#22C55E' }} /> Live Contests
-              {running.length > 0 && <span style={{ background: 'rgba(34,197,94,0.2)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', fontSize: '0.65rem', fontWeight: 700, padding: '2px 7px', borderRadius: 99 }}>{running.length}</span>}
+            <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Activity size={15} style={{ color: '#22c55e' }} /> Live Contests
+              {running.length > 0 && <span className="badge badge-live" style={{ fontSize: '.6rem' }}>{running.length}</span>}
             </h3>
-            <Link to="/my-contests" style={{ color: '#6366F1', fontSize: '0.75rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>All <ArrowUpRight size={11} /></Link>
+            <Link to="/my-contests" style={{ color: '#6366f1', fontSize: '.75rem', display: 'flex', alignItems: 'center', gap: 3 }}>
+              All <ArrowUpRight size={11} />
+            </Link>
           </div>
           {running.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '16px 0' }}>
-              <Zap size={24} style={{ color: '#334155', margin: '0 auto 6px' }} />
-              <p style={{ color: '#475569', fontSize: '0.8rem' }}>No live contests</p>
-              <Link to="/contests" style={{ color: '#6366F1', fontSize: '0.75rem', textDecoration: 'none' }}>Browse upcoming →</Link>
+            <div style={{ textAlign: 'center', padding: '24px 0' }}>
+              <Zap size={28} style={{ color: 'var(--border)', margin: '0 auto 8px' }} />
+              <p style={{ color: 'var(--text4)', fontSize: '.85rem', marginBottom: 10 }}>No live contests right now</p>
+              <Link to="/contests" className="btn btn-primary btn-sm">Find Contests</Link>
             </div>
           ) : running.map(r => (
             <Link key={r.id} to={`/contests/${r.contestId}/workspace`}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, marginBottom: 6, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.18)', textDecoration: 'none', transition: 'all 0.15s' }}
-              onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(34,197,94,0.35)'}
-              onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(34,197,94,0.18)'}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22C55E', flexShrink: 0, animation: 'live-pulse 1.5s ease-in-out infinite' }} />
-              <span style={{ color: '#F8FAFC', fontSize: '0.85rem', flex: 1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contest?.title}</span>
-              <ChevronRight size={14} style={{ color: '#4ade80', flexShrink: 0 }} />
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, marginBottom: 6, background: 'rgba(34,197,94,.07)', border: '1px solid rgba(34,197,94,.18)', textDecoration: 'none', transition: 'all .15s' }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', flexShrink: 0, animation: 'livePulse 1.5s ease-in-out infinite' }} />
+              <span style={{ flex: 1, color: 'var(--text)', fontSize: '.875rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contest?.title}</span>
+              <span className="badge badge-live" style={{ fontSize: '.6rem' }}>LIVE</span>
             </Link>
           ))}
         </div>
 
         {/* Upcoming */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
+        <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Calendar size={15} style={{ color: '#6366F1' }} /> Upcoming
+            <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Calendar size={15} style={{ color: '#6366f1' }} /> Upcoming
             </h3>
-            <Link to="/contests" style={{ color: '#6366F1', fontSize: '0.75rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>Browse <ArrowUpRight size={11} /></Link>
+            <Link to="/contests" style={{ color: '#6366f1', fontSize: '.75rem', display: 'flex', alignItems: 'center', gap: 3 }}>Browse <ArrowUpRight size={11} /></Link>
           </div>
           {upcoming.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '16px 0' }}>
-              <Calendar size={24} style={{ color: '#334155', margin: '0 auto 6px' }} />
-              <p style={{ color: '#475569', fontSize: '0.8rem', marginBottom: 8 }}>No upcoming contests</p>
-              <Link to="/contests" className="btn-primary" style={{ fontSize: '0.75rem', padding: '5px 12px' }}>Find Contests</Link>
+            <div style={{ textAlign: 'center', padding: '24px 0' }}>
+              <Calendar size={28} style={{ color: 'var(--border)', margin: '0 auto 8px' }} />
+              <p style={{ color: 'var(--text4)', fontSize: '.85rem', marginBottom: 10 }}>No upcoming contests</p>
+              <Link to="/contests" className="btn btn-primary btn-sm">Find Contests</Link>
             </div>
-          ) : upcoming.slice(0, 3).map(r => (
+          ) : upcoming.slice(0, 4).map(r => (
             <Link key={r.id} to={`/contests/${r.contestId}`}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderBottom: '1px solid rgba(51,65,85,0.3)', textDecoration: 'none', transition: 'opacity 0.15s' }}
-              onMouseEnter={e => (e.currentTarget as HTMLElement).style.opacity = '0.8'}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderBottom: '1px solid var(--border)', textDecoration: 'none', transition: 'opacity .15s' }}
+              onMouseEnter={e => (e.currentTarget as HTMLElement).style.opacity = '.8'}
               onMouseLeave={e => (e.currentTarget as HTMLElement).style.opacity = '1'}>
-              <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Trophy size={14} style={{ color: '#6366F1' }} />
+              <div style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(99,102,241,.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Trophy size={14} style={{ color: '#6366f1' }} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contest?.title}</p>
-                <p style={{ color: '#475569', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={10} />{formatDateTime(r.contest!.startTime)}</p>
+                <p style={{ color: 'var(--text)', fontSize: '.85rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contest?.title}</p>
+                <p style={{ color: 'var(--text4)', fontSize: '.72rem', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Clock size={10} />{formatDateTime(r.contest!.startTime)}
+                </p>
               </div>
-              <span className={`badge ${getContestStatusBadge(r.contest!.status).cls}`} style={{ flexShrink: 0, fontSize: '0.65rem' }}>{getContestStatusBadge(r.contest!.status).label}</span>
+              <span className={`badge ${getContestStatusBadge(r.contest!.status).cls}`} style={{ fontSize: '.6rem', flexShrink: 0 }}>{getContestStatusBadge(r.contest!.status).label}</span>
             </Link>
           ))}
         </div>
-      </div>
 
-      {/* Recent submissions */}
-      <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Code2 size={15} style={{ color: '#8B5CF6' }} /> Recent Submissions
+        {/* Weekly chart */}
+        <div className="card">
+          <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TrendingUp size={15} style={{ color: '#22c55e' }} /> Weekly Progress
           </h3>
-          <Link to="/submissions" style={{ color: '#6366F1', fontSize: '0.75rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>View all <ArrowUpRight size={11} /></Link>
+          <p style={{ color: 'var(--text4)', fontSize: '.75rem', marginBottom: 14 }}>Problems solved this week</p>
+          <ResponsiveContainer width="100%" height={130}>
+            <AreaChart data={weekData}>
+              <defs>
+                <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%"  stopColor="#22c55e" stopOpacity={.25} />
+                  <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="day" stroke="transparent" tick={{ fill: 'var(--text4)', fontSize: 10 }} />
+              <YAxis stroke="transparent" tick={{ fill: 'var(--text4)', fontSize: 10 }} allowDecimals={false} />
+              <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(34,197,94,.04)' }} />
+              <Area type="monotone" dataKey="solved" stroke="#22c55e" strokeWidth={2} fill="url(#sg)" />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
-        {recentSubs.length === 0 ? (
-          <p style={{ color: '#475569', fontSize: '0.875rem', textAlign: 'center', padding: '16px 0' }}>No submissions yet. Start solving!</p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-            {recentSubs.map((s, i) => {
-              const { label, cls } = getSubmissionStatusBadge(s.status);
-              return (
-                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i > 0 ? '1px solid rgba(51,65,85,0.3)' : undefined }}>
-                  <div style={{ width: 30, height: 30, borderRadius: 9, background: s.status === 'ACCEPTED' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Code2 size={13} style={{ color: s.status === 'ACCEPTED' ? '#22C55E' : '#EF4444' }} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.problem?.title || 'Unknown Problem'}</p>
-                    <p style={{ color: '#475569', fontSize: '0.75rem' }}>{s.language} · {timeAgo(s.submittedAt)}</p>
-                  </div>
-                  <span className={`badge ${cls}`} style={{ flexShrink: 0, fontSize: '0.65rem' }}>{label}</span>
-                  {s.status === 'ACCEPTED' && <span style={{ color: '#4ade80', fontSize: '0.8rem', fontWeight: 700, flexShrink: 0 }}>{s.score}pt</span>}
-                </div>
-              );
-            })}
+
+        {/* Recent submissions */}
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Code2 size={15} style={{ color: '#8b5cf6' }} /> Recent Submissions
+            </h3>
+            <Link to="/submissions" style={{ color: '#6366f1', fontSize: '.75rem', display: 'flex', alignItems: 'center', gap: 3 }}>All <ArrowUpRight size={11} /></Link>
           </div>
-        )}
+          {recentSubs.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '24px 0' }}>
+              <Code2 size={28} style={{ color: 'var(--border)', margin: '0 auto 8px' }} />
+              <p style={{ color: 'var(--text4)', fontSize: '.85rem' }}>No submissions yet</p>
+            </div>
+          ) : recentSubs.map((s, i) => {
+            const { label, cls } = getSubmissionStatusBadge(s.status);
+            return (
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: i > 0 ? '1px solid var(--border)' : undefined }}>
+                <div style={{ width: 30, height: 30, borderRadius: 8, background: s.status === 'ACCEPTED' ? 'rgba(34,197,94,.1)' : 'rgba(239,68,68,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Code2 size={13} style={{ color: s.status === 'ACCEPTED' ? '#22c55e' : '#ef4444' }} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ color: 'var(--text)', fontSize: '.85rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.problem?.title || 'Unknown'}</p>
+                  <p style={{ color: 'var(--text4)', fontSize: '.72rem' }}>{s.language} · {timeAgo(s.submittedAt)}</p>
+                </div>
+                <span className={`badge ${cls}`} style={{ fontSize: '.6rem', flexShrink: 0 }}>{label}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Quick actions */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
-        <Link to="/contests" className="btn-primary" style={{ fontSize: '0.875rem' }}>Browse Contests</Link>
-        <Link to="/submissions" className="btn-secondary" style={{ fontSize: '0.875rem' }}>My Submissions</Link>
-        <Link to="/certificates" className="btn-secondary" style={{ fontSize: '0.875rem' }}>Certificates</Link>
-        <Link to="/settings" className="btn-secondary" style={{ fontSize: '0.875rem' }}>Settings</Link>
-        <Link to="/profile" className="btn-secondary" style={{ fontSize: '0.875rem' }}>Profile</Link>
+      {/* Bottom completed + quick actions */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 18, alignItems: 'start' }}>
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Award size={15} style={{ color: '#f59e0b' }} /> Completed Contests
+            </h3>
+            <Link to="/certificates" style={{ color: '#6366f1', fontSize: '.75rem' }}>Certs</Link>
+          </div>
+          {completed.length === 0 ? (
+            <p style={{ color: 'var(--text4)', fontSize: '.85rem', textAlign: 'center', padding: '16px 0' }}>No completed contests yet</p>
+          ) : completed.slice(0, 3).map(r => (
+            <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
+              <Trophy size={13} style={{ color: 'var(--text4)', flexShrink: 0 }} />
+              <span style={{ flex: 1, color: 'var(--text2)', fontSize: '.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contest?.title}</span>
+              <Link to={`/leaderboard/${r.contestId}`} style={{ color: '#6366f1', fontSize: '.75rem', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>Results</Link>
+            </div>
+          ))}
+        </div>
+
+        {/* Quick links card */}
+        <div className="card" style={{ minWidth: 200 }}>
+          <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', marginBottom: 14 }}>Quick Links</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {[
+              { to: '/contests',    label: 'Browse Contests', icon: Trophy,   color: '#6366f1' },
+              { to: '/submissions', label: 'Submissions',     icon: Code2,    color: '#8b5cf6' },
+              { to: '/certificates',label: 'Certificates',    icon: Award,    color: '#f59e0b' },
+              { to: '/profile',     label: 'Profile',         icon: BookOpen, color: '#22c55e' },
+              { to: '/settings',    label: 'Settings',        icon: Star,     color: '#06b6d4' },
+            ].map(({ to, label, icon: Icon, color }) => (
+              <Link key={to} to={to} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px',
+                borderRadius: 10, textDecoration: 'none', transition: 'background .15s',
+                color: 'var(--text2)', fontSize: '.85rem', fontWeight: 500,
+              }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(99,102,241,.08)'; (e.currentTarget as HTMLElement).style.color = 'var(--text)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'var(--text2)'; }}>
+                <Icon size={14} style={{ color, flexShrink: 0 }} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

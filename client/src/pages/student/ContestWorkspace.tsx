@@ -55,10 +55,10 @@ export default function ContestWorkspace() {
     <div className="flex flex-col lg:flex-row gap-4 animate-fade-in" style={{ height: 'calc(100vh - 5.5rem)', minHeight: 0 }}>
       {/* Sidebar */}
       <div className="w-full lg:w-72 flex-shrink-0 flex flex-col overflow-hidden"
-        style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.15)', borderRadius: '20px' }}>
+        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '20px' }}>
         {/* Contest header */}
         <div className="p-4 border-b" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
-          <p className="text-white font-bold text-sm truncate mb-1.5">{contest.title}</p>
+          <p className="font-bold text-sm truncate mb-1.5" style={{ color: 'var(--text)' }}>{contest.title}</p>
           <Timer endTime={contest.endTime} />
         </div>
 
@@ -90,7 +90,7 @@ export default function ContestWorkspace() {
                     onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.3)'}
                     onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.1)'}>
                     <span className="text-[#6366F1] text-sm font-bold w-5 flex-shrink-0">{String.fromCharCode(65 + i)}</span>
-                    <span className="text-white text-sm flex-1 truncate group-hover:text-[#a5b4fc] transition-colors">{cp.problem.title}</span>
+                    <span className="text-sm flex-1 truncate transition-colors" style={{ color: 'var(--text)' }}>{cp.problem.title}</span>
                     <span className={`badge text-xs ${cls}`}>{label}</span>
                     <ChevronRight size={11} className="text-[#475569] group-hover:text-[#6366F1] transition-colors" />
                   </Link>
@@ -141,9 +141,9 @@ export default function ContestWorkspace() {
 
       {/* Main workspace */}
       <div className="flex-1 flex flex-col overflow-hidden"
-        style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.15)', borderRadius: '20px' }}>
-        <div className="p-6 border-b" style={{ borderColor: 'rgba(99,102,241,0.12)' }}>
-          <h2 className="text-white font-bold text-lg flex items-center gap-2">
+        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '20px' }}>
+        <div className="p-6 border-b" style={{ borderColor: 'var(--border)' }}>
+          <h2 className="font-bold text-lg flex items-center gap-2" style={{ color: 'var(--text)' }}>
             <Zap size={18} className="text-[#6366F1]" /> Contest Workspace
           </h2>
           <p className="text-[#64748B] text-sm mt-0.5">
@@ -166,7 +166,7 @@ export default function ContestWorkspace() {
                     <span className="text-[#6366F1] font-bold font-mono">Problem {String.fromCharCode(65 + i)}</span>
                     <span className={`badge ${cls}`}>{label}</span>
                   </div>
-                  <p className="text-white font-semibold group-hover:text-[#a5b4fc] transition-colors">{cp.problem.title}</p>
+                  <p className="font-semibold group-hover:text-[#a5b4fc] transition-colors" style={{ color: 'var(--text)' }}>{cp.problem.title}</p>
                   <div className="flex items-center justify-between mt-4">
                     <span className="text-[#475569] text-xs">{cp.maxScore} pts</span>
                     <span className="text-[#6366F1] text-xs flex items-center gap-1 group-hover:text-[#a5b4fc]">Solve <ChevronRight size={11} /></span>

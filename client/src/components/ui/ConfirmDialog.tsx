@@ -27,8 +27,8 @@ export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, messa
             : <AlertTriangle size={24} style={{ color: '#a5b4fc' }} />
           }
         </div>
-        <h3 style={{ color: '#F8FAFC', fontWeight: 700, fontSize: '1rem', marginBottom: 8 }}>{title}</h3>
-        <p style={{ color: '#94A3B8', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: 24 }}>{message}</p>
+        <h3 style={{ color: 'var(--text)', fontWeight: 700, fontSize: '1rem', marginBottom: 8 }}>{title}</h3>
+        <p style={{ color: 'var(--text3)', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: 24 }}>{message}</p>
         <div style={{ display: 'flex', gap: 10 }}>
           <button onClick={onClose}
             className="btn-secondary"

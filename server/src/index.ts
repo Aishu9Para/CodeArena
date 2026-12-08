@@ -17,6 +17,7 @@ import announcementRoutes from './routes/announcement.routes';
 import notificationRoutes from './routes/notification.routes';
 import certificateRoutes from './routes/certificate.routes';
 import adminRoutes from './routes/admin.routes';
+import aiRoutes from './routes/ai.routes';
 
 const app = express();
 
@@ -60,6 +61,7 @@ app.use('/api/announcements', announcementRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/certificates', certificateRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
 app.use(notFound);

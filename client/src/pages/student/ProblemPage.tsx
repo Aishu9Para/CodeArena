@@ -6,6 +6,7 @@ import { problemService } from '../../services/problem.service';
 import { submissionService } from '../../services/submission.service';
 import { getDifficultyBadge } from '../../utils/helpers';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import AIHintPanel from '../../components/ui/AIHintPanel';
 import toast from 'react-hot-toast';
 
 const LANGUAGES = ['C++', 'Python', 'Java', 'JavaScript', 'Go', 'Rust', 'C'];
@@ -45,60 +46,86 @@ export default function ProblemPage() {
   };
 
   if (loading) return <LoadingSpinner />;
-  if (!problem) return <div className="text-slate-400 p-6">Problem not found</div>;
+  if (!problem) return <div style={{ color: 'var(--text3)', padding: '1.5rem' }}>Problem not found</div>;
 
   const { label, cls } = getDifficultyBadge(problem.difficulty);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 animate-fade-in" style={{ minHeight: 'calc(100vh - 6rem)' }}>
-      {/* Problem Statement */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="card h-full">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h1 className="text-xl font-bold text-white">{problem.title}</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minHeight: 'calc(100vh - 6rem)' }}
+      className="animate-fade-in lg:flex-row">
+
+      {/* ── Left: Problem Statement ── */}
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div className="card" style={{ height: '100%' }}>
+
+          {/* Title + badges */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+            <h1 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: '1.2rem', color: 'var(--text)' }}>
+              {problem.title}
+            </h1>
             <span className={`badge ${cls}`}>{label}</span>
             {problem.tags.map(tag => (
               <span key={tag} className="badge badge-gray">{tag}</span>
             ))}
           </div>
 
-          <div className="space-y-6 text-slate-300 text-sm leading-relaxed">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, color: 'var(--text2)', fontSize: '.875rem', lineHeight: 1.75 }}>
+
+            {/* Description */}
             <div>
-              <h3 className="text-white font-semibold mb-2">Description</h3>
-              <p className="whitespace-pre-wrap">{problem.description}</p>
+              <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 8 }}>Problem Description</h3>
+              <p style={{ whiteSpace: 'pre-wrap' }}>{problem.description}</p>
             </div>
+
+            {/* Input/Output format */}
             {problem.inputFormat && (
-              <div><h3 className="text-white font-semibold mb-2">Input Format</h3><p className="whitespace-pre-wrap">{problem.inputFormat}</p></div>
+              <div>
+                <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 8 }}>Input Format</h3>
+                <p style={{ whiteSpace: 'pre-wrap' }}>{problem.inputFormat}</p>
+              </div>
             )}
             {problem.outputFormat && (
-              <div><h3 className="text-white font-semibold mb-2">Output Format</h3><p className="whitespace-pre-wrap">{problem.outputFormat}</p></div>
+              <div>
+                <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 8 }}>Output Format</h3>
+                <p style={{ whiteSpace: 'pre-wrap' }}>{problem.outputFormat}</p>
+              </div>
             )}
+
+            {/* Constraints */}
             {problem.constraints && (
-              <div><h3 className="text-white font-semibold mb-2">Constraints</h3><pre className="font-mono text-xs bg-[#0f172a] p-3 rounded-lg">{problem.constraints}</pre></div>
+              <div>
+                <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 8 }}>Constraints</h3>
+                <pre style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '.8rem', background: 'rgba(11,17,32,.8)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', color: '#a5b4fc' }}>
+                  {problem.constraints}
+                </pre>
+              </div>
             )}
 
             {/* Examples */}
             {problem.examples && problem.examples.length > 0 && (
               <div>
-                <button onClick={() => setShowExamples(v => !v)} className="flex items-center gap-2 text-white font-semibold mb-3 w-full">
-                  Examples {showExamples ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                <button onClick={() => setShowExamples(v => !v)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', marginBottom: 12, fontFamily: 'inherit', fontSize: '.875rem' }}>
+                  Examples {showExamples ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
                 {showExamples && problem.examples.map((ex, i) => (
-                  <div key={ex.id} className="mb-4 rounded-xl overflow-hidden border border-[#334155]">
-                    <div className="bg-[#0f172a] px-4 py-2 text-slate-400 text-xs font-semibold">Example {i + 1}</div>
-                    <div className="grid grid-cols-2 divide-x divide-[#334155]">
-                      <div className="p-3">
-                        <p className="text-slate-500 text-xs mb-1">Input</p>
-                        <pre className="text-slate-200 text-xs font-mono whitespace-pre-wrap">{ex.input}</pre>
+                  <div key={ex.id} style={{ marginBottom: 14, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                    <div style={{ background: 'rgba(11,17,32,.6)', padding: '6px 14px', fontSize: '.72rem', fontWeight: 700, color: 'var(--text4)', textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                      Example {i + 1}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px solid var(--border)' }}>
+                      <div style={{ padding: '10px 14px', borderRight: '1px solid var(--border)' }}>
+                        <p style={{ color: 'var(--text4)', fontSize: '.7rem', marginBottom: 5 }}>Input</p>
+                        <pre style={{ color: 'var(--text)', fontSize: '.8rem', fontFamily: "'JetBrains Mono',monospace", whiteSpace: 'pre-wrap' }}>{ex.input}</pre>
                       </div>
-                      <div className="p-3">
-                        <p className="text-slate-500 text-xs mb-1">Output</p>
-                        <pre className="text-slate-200 text-xs font-mono whitespace-pre-wrap">{ex.output}</pre>
+                      <div style={{ padding: '10px 14px' }}>
+                        <p style={{ color: 'var(--text4)', fontSize: '.7rem', marginBottom: 5 }}>Output</p>
+                        <pre style={{ color: 'var(--text)', fontSize: '.8rem', fontFamily: "'JetBrains Mono',monospace", whiteSpace: 'pre-wrap' }}>{ex.output}</pre>
                       </div>
                     </div>
                     {ex.explanation && (
-                      <div className="px-4 py-2 bg-[#0f172a] border-t border-[#334155]">
-                        <p className="text-slate-500 text-xs">{ex.explanation}</p>
+                      <div style={{ padding: '8px 14px', background: 'rgba(11,17,32,.4)', borderTop: '1px solid var(--border)' }}>
+                        <p style={{ color: 'var(--text4)', fontSize: '.78rem' }}>💡 {ex.explanation}</p>
                       </div>
                     )}
                   </div>
@@ -109,63 +136,105 @@ export default function ProblemPage() {
         </div>
       </div>
 
-      {/* Submission Panel */}
-      <div className="w-full lg:w-96 flex-shrink-0 flex flex-col gap-4">
-        <div className="card flex-1">
-          <h2 className="text-white font-semibold mb-4">Submit Solution</h2>
+      {/* ── Right: Submit + AI Hint ── */}
+      <div style={{ width: '100%', maxWidth: 400, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-          {/* Language */}
-          <div className="mb-4">
-            <label className="block text-slate-400 text-xs mb-1.5">Language</label>
-            <select value={language} onChange={e => setLanguage(e.target.value)} className="input">
-              {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
-            </select>
+        {/* ── AI Hint Panel ── */}
+        {problemId && (
+          <AIHintPanel problemId={problemId} userCode={code} />
+        )}
+
+        {/* ── Submit Solution ── */}
+        <div className="card" style={{ flex: 1 }}>
+          <h2 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: '.95rem', marginBottom: 16, color: 'var(--text)' }}>
+            Submit Solution
+          </h2>
+
+          {/* Language selector */}
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ display: 'block', color: 'var(--text4)', fontSize: '.75rem', fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.05em' }}>Language</label>
+            <div style={{ position: 'relative' }}>
+              <select value={language} onChange={e => setLanguage(e.target.value)} className="input" style={{ paddingRight: '2rem' }}>
+                {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </div>
           </div>
 
-          {/* Code */}
-          <div className="mb-4">
-            <label className="block text-slate-400 text-xs mb-1.5">Code</label>
+          {/* Code editor */}
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ display: 'block', color: 'var(--text4)', fontSize: '.75rem', fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.05em' }}>Your Code</label>
             <textarea
               value={code}
               onChange={e => setCode(e.target.value)}
-              placeholder="// Paste your code here..."
+              placeholder={`// Write your ${language} solution here...\n// Use Ctrl+K for AI hints if you're stuck!`}
               rows={12}
-              className="input font-mono text-xs resize-none"
-              style={{ minHeight: 200 }}
+              className="input"
+              style={{ minHeight: 200, fontFamily: "'JetBrains Mono',monospace", fontSize: '.78rem', resize: 'vertical', lineHeight: 1.6 }}
             />
           </div>
 
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex-1 h-px bg-[#334155]" />
-            <span className="text-slate-500 text-xs">or upload file</span>
-            <div className="flex-1 h-px bg-[#334155]" />
+          {/* Divider */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            <span style={{ color: 'var(--text5)', fontSize: '.72rem' }}>or upload file</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
           </div>
 
           {/* File upload */}
-          <label className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 border-dashed border-[#334155] hover:border-blue-500/50 cursor-pointer transition-colors mb-4">
-            <Upload size={18} className="text-slate-400" />
-            <span className="text-slate-400 text-xs">{file ? file.name : 'Upload .py, .cpp, .java, .txt...'}</span>
-            <input type="file" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} accept=".py,.cpp,.c,.java,.js,.ts,.go,.rs,.txt" />
+          <label style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+            padding: '14px', borderRadius: 12,
+            border: `2px dashed ${file ? 'rgba(34,197,94,.4)' : 'var(--border)'}`,
+            cursor: 'pointer', marginBottom: 14, transition: 'border-color .2s',
+          }}
+            onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,.4)'}
+            onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = file ? 'rgba(34,197,94,.4)' : 'var(--border)'}>
+            <Upload size={18} style={{ color: 'var(--text4)' }} />
+            <span style={{ color: file ? '#86efac' : 'var(--text4)', fontSize: '.78rem', textAlign: 'center' }}>
+              {file ? `✓ ${file.name}` : 'Upload .py, .cpp, .java, .txt...'}
+            </span>
+            <input type="file" style={{ display: 'none' }} onChange={e => setFile(e.target.files?.[0] || null)} accept=".py,.cpp,.c,.java,.js,.ts,.go,.rs,.txt" />
           </label>
 
-          {/* Result */}
+          {/* Result banner */}
           {lastResult && (
-            <div className={`p-3 rounded-xl mb-4 text-sm font-medium ${lastResult.status === 'ACCEPTED' ? 'bg-green-500/15 text-green-400 border border-green-500/30' : 'bg-red-500/15 text-red-400 border border-red-500/30'}`}>
-              {lastResult.status === 'ACCEPTED' ? `✓ Accepted · Score: ${lastResult.score}` : `✗ ${lastResult.status.replace(/_/g, ' ')}`}
+            <div style={{
+              padding: '10px 14px', borderRadius: 10, marginBottom: 14,
+              fontSize: '.85rem', fontWeight: 600,
+              background: lastResult.status === 'ACCEPTED' ? 'rgba(34,197,94,.1)' : 'rgba(239,68,68,.1)',
+              border: `1px solid ${lastResult.status === 'ACCEPTED' ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'}`,
+              color: lastResult.status === 'ACCEPTED' ? '#86efac' : '#fca5a5',
+            }}>
+              {lastResult.status === 'ACCEPTED'
+                ? `✓ Accepted · Score: ${lastResult.score}`
+                : `✗ ${lastResult.status.replace(/_/g, ' ')}`}
             </div>
           )}
 
-          <button onClick={handleSubmit} disabled={submitting} className="btn-primary w-full justify-center py-3">
-            <Send size={16} />
-            {submitting ? 'Submitting...' : 'Submit Solution'}
+          {/* Submit button */}
+          <button onClick={handleSubmit} disabled={submitting} className="btn btn-primary"
+            style={{ width: '100%', justifyContent: 'center', padding: '.7rem 1.25rem', fontSize: '.9rem', gap: 8 }}>
+            {submitting
+              ? <span style={{ width: 15, height: 15, border: '2px solid rgba(255,255,255,.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin .7s linear infinite' }} />
+              : <Send size={16} />}
+            {submitting ? 'Submitting…' : 'Submit Solution'}
           </button>
         </div>
 
         {/* Problem meta */}
-        <div className="card text-xs space-y-2 text-slate-400">
-          <div className="flex justify-between"><span>Time Limit</span><span className="text-white">{problem.timeLimit}s</span></div>
-          <div className="flex justify-between"><span>Memory Limit</span><span className="text-white">{problem.memoryLimit}MB</span></div>
-          <div className="flex justify-between"><span>Max Score</span><span className="text-white">{problem.maxScore}pts</span></div>
+        <div className="card" style={{ padding: '14px 18px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {[
+              { label: 'Time Limit',   value: `${problem.timeLimit}s`     },
+              { label: 'Memory Limit', value: `${problem.memoryLimit}MB`  },
+              { label: 'Max Score',    value: `${problem.maxScore} pts`   },
+            ].map(({ label: l, value }) => (
+              <div key={l} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text4)', fontSize: '.78rem' }}>{l}</span>
+                <span style={{ color: 'var(--text)', fontSize: '.78rem', fontFamily: "'JetBrains Mono',monospace", fontWeight: 600 }}>{value}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

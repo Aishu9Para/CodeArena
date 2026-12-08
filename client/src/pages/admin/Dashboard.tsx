@@ -18,8 +18,8 @@ const COLORS = ['#6366F1', '#8B5CF6', '#06B6D4', '#22C55E', '#F59E0B', '#EF4444'
 const ChartTooltip = memo(({ active, payload, label }: { active?: boolean; payload?: { value: number; name?: string }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#111827', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10, padding: '8px 12px', fontSize: '0.8rem' }}>
-      <p style={{ color: '#94A3B8', marginBottom: 2 }}>{label}</p>
+    <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontSize: '0.8rem' }}>
+      <p style={{ color: 'var(--text3)', marginBottom: 2 }}>{label}</p>
       {payload.map((p, i) => <p key={i} style={{ color: '#a5b4fc', fontWeight: 700 }}>{p.value}</p>)}
     </div>
   );
@@ -31,8 +31,8 @@ function HealthRow({ label, value, total, color }: { label: string; value: numbe
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-        <span style={{ color: '#94A3B8', fontSize: '0.8rem' }}>{label}</span>
-        <span style={{ color: '#F8FAFC', fontSize: '0.8rem', fontWeight: 600 }}>{value.toLocaleString()} <span style={{ color: '#475569', fontWeight: 400 }}>/ {total.toLocaleString()}</span></span>
+        <span style={{ color: 'var(--text3)', fontSize: '0.8rem' }}>{label}</span>
+        <span style={{ color: 'var(--text)', fontSize: '0.8rem', fontWeight: 600 }}>{value.toLocaleString()} <span style={{ color: 'var(--text4)', fontWeight: 400 }}>/ {total.toLocaleString()}</span></span>
       </div>
       <ProgressBar value={pct} color={color as 'primary'} size="sm" />
     </div>
@@ -106,9 +106,9 @@ export default function AdminDashboard() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
         {/* Pending Approvals */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24, gridColumn: pending.length === 0 ? 'auto' : 'auto' }}>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24, gridColumn: pending.length === 0 ? 'auto' : 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Clock size={16} style={{ color: '#F59E0B' }} />
               Pending Approvals
               {pending.length > 0 && <span style={{ background: 'linear-gradient(135deg,#F59E0B,#D97706)', color: '#fff', fontSize: '0.65rem', fontWeight: 700, padding: '2px 7px', borderRadius: 99 }}>{pending.length}</span>}
@@ -124,9 +124,9 @@ export default function AdminDashboard() {
               <p style={{ color: '#475569', fontSize: '0.8rem' }}>No contests awaiting approval</p>
             </div>
           ) : pending.map(c => (
-            <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid rgba(51,65,85,0.4)', lastChild: { borderBottom: 'none' } as React.CSSProperties }}>
+            <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid rgba(51,65,85,0.4)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.85rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
+                <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '0.85rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</p>
                 <p style={{ color: '#64748B', fontSize: '0.75rem' }}>by {c.organizer?.name} · {formatDateTime(c.startTime)}</p>
               </div>
               <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
@@ -148,8 +148,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Platform Health */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+          <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Activity size={16} style={{ color: '#22C55E' }} /> Platform Health
           </h3>
           <HealthRow label="Students" value={analytics.totalStudents} total={analytics.totalUsers} color="primary" />
@@ -167,11 +167,11 @@ export default function AdminDashboard() {
       {/* Charts row */}
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 18, marginBottom: 18 }}>
         {/* Monthly registrations */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+          <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={16} style={{ color: '#6366F1' }} /> User Growth
           </h3>
-          <p style={{ color: '#64748B', fontSize: '0.75rem', marginBottom: 16 }}>Registrations last 6 months</p>
+          <p style={{ color: 'var(--text4)', fontSize: '0.75rem', marginBottom: 16 }}>Registrations last 6 months</p>
           {analytics.recentUsers.length > 0 ? (
             <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={analytics.recentUsers}>
@@ -191,18 +191,18 @@ export default function AdminDashboard() {
         </div>
 
         {/* Contest breakdown */}
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 700, marginBottom: 4 }}>Contests by Status</h3>
-          <p style={{ color: '#64748B', fontSize: '0.75rem', marginBottom: 16 }}>Distribution overview</p>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+          <h3 style={{ color: 'var(--text)', fontWeight: 700, marginBottom: 4 }}>Contests by Status</h3>
+          <p style={{ color: 'var(--text4)', fontSize: '0.75rem', marginBottom: 16 }}>Distribution overview</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {analytics.contestsByStatus.slice(0, 5).map(({ status, _count }, i) => (
               <div key={status} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 8, height: 8, borderRadius: '50%', background: COLORS[i % COLORS.length], flexShrink: 0 }} />
-                <span style={{ color: '#94A3B8', fontSize: '0.8rem', flex: 1 }}>{status.replace(/_/g, ' ')}</span>
+                <span style={{ color: 'var(--text3)', fontSize: '0.8rem', flex: 1 }}>{status.replace(/_/g, ' ')}</span>
                 <div style={{ width: 60, height: 4, background: 'rgba(51,65,85,0.6)', borderRadius: 99, overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${Math.min(100, (_count._all / Math.max(1, analytics.totalContests)) * 100)}%`, background: COLORS[i % COLORS.length], borderRadius: 99 }} />
                 </div>
-                <span style={{ color: '#F8FAFC', fontSize: '0.8rem', fontWeight: 700, width: 24, textAlign: 'right' }}>{_count._all}</span>
+                <span style={{ color: 'var(--text)', fontSize: '0.8rem', fontWeight: 700, width: 24, textAlign: 'right' }}>{_count._all}</span>
               </div>
             ))}
           </div>
@@ -225,8 +225,8 @@ export default function AdminDashboard() {
               <item.icon size={18} style={{ color: item.color }} />
             </div>
             <div style={{ minWidth: 0 }}>
-              <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.85rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</p>
-              <p style={{ color: '#64748B', fontSize: '0.75rem' }}>{item.sub}</p>
+              <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '0.85rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</p>
+              <p style={{ color: 'var(--text4)', fontSize: '0.75rem' }}>{item.sub}</p>
             </div>
           </Link>
         ))}

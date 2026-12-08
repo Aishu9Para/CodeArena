@@ -73,8 +73,8 @@ function MiniStat({ label, value, icon, color }: { label: string; value: string 
   return (
     <div style={{ textAlign: 'center', padding: '16px 12px', background: `${color}10`, border: `1px solid ${color}25`, borderRadius: 14 }}>
       <div style={{ fontSize: '1.5rem', marginBottom: 4 }}>{icon}</div>
-      <div style={{ color: '#F8FAFC', fontWeight: 800, fontSize: '1.25rem', lineHeight: 1 }}>{value}</div>
-      <div style={{ color: '#64748B', fontSize: '0.7rem', marginTop: 3 }}>{label}</div>
+      <div style={{ color: 'var(--text)', fontWeight: 800, fontSize: '1.25rem', lineHeight: 1 }}>{value}</div>
+      <div style={{ color: 'var(--text4)', fontSize: '0.7rem', marginTop: 3 }}>{label}</div>
     </div>
   );
 }
@@ -142,13 +142,13 @@ export default function ProfilePage() {
   });
 
   const historyColumns: Column<Record<string, unknown>>[] = [
-    { key: 'title', label: 'Contest', render: (r) => <span style={{ color: '#F8FAFC', fontWeight: 500 }}>{String(r.title)}</span> },
+    { key: 'title', label: 'Contest', render: (r) => <span style={{ color: 'var(--text)', fontWeight: 500 }}>{String(r.title)}</span> },
     { key: 'startTime', label: 'Date', render: (r) => <span style={{ color: '#64748B' }}>{formatDate(String(r.startTime))}</span> },
     { key: 'status', label: 'Status', render: (r) => { const { label, cls } = getContestStatusBadge(r.status as never); return <span className={`badge ${cls}`}>{label}</span>; } },
   ];
 
   const subColumns: Column<Record<string, unknown>>[] = [
-    { key: 'problem', label: 'Problem', render: (r) => { const s = r as unknown as Submission; return <span style={{ color: '#F8FAFC', fontWeight: 500 }}>{s.problem?.title || '—'}</span>; } },
+    { key: 'problem', label: 'Problem', render: (r) => { const s = r as unknown as Submission; return <span style={{ color: 'var(--text)', fontWeight: 500 }}>{s.problem?.title || '—'}</span>; } },
     { key: 'language', label: 'Language', render: (r) => <span className="badge badge-gray">{String(r.language)}</span> },
     { key: 'status', label: 'Result', render: (r) => { const { label, cls } = getSubmissionStatusBadge(r.status as never); return <span className={`badge ${cls}`}>{label}</span>; } },
     { key: 'submittedAt', label: 'Time', render: (r) => <span style={{ color: '#475569', fontSize: '0.8rem' }}>{timeAgo(String(r.submittedAt))}</span> },
@@ -184,10 +184,10 @@ export default function ProfilePage() {
       {/* Name + meta */}
       <div style={{ marginBottom: 24 }}>
         {editing ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 500, padding: '16px 20px', background: '#1E293B', borderRadius: 16, border: '1px solid rgba(99,102,241,0.2)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 500, padding: '16px 20px', background: 'var(--card)', borderRadius: 16, border: '1px solid var(--border)' }}>
             {[{ label: 'Name', key: 'name', type: 'input' }, { label: 'College', key: 'college', type: 'input' }, { label: 'Bio', key: 'bio', type: 'textarea' }, { label: 'GitHub', key: 'github', type: 'input' }, { label: 'LinkedIn', key: 'linkedin', type: 'input' }, { label: 'Website', key: 'website', type: 'input' }].map(f => (
               <div key={f.key}>
-                <label style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: 4, display: 'block' }}>{f.label}</label>
+                <label style={{ color: 'var(--text3)', fontSize: '0.75rem', marginBottom: 4, display: 'block' }}>{f.label}</label>
                 {f.type === 'textarea'
                   ? <textarea value={form[f.key as keyof typeof form]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} className="input" rows={2} style={{ resize: 'vertical' }} />
                   : <input type="text" value={form[f.key as keyof typeof form]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} className="input" />}
@@ -201,7 +201,7 @@ export default function ProfilePage() {
         ) : (
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-              <h1 style={{ color: '#F8FAFC', fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.02em' }}>{profile.name}</h1>
+              <h1 style={{ color: 'var(--text)', fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.02em' }}>{profile.name}</h1>
               <span className={`badge ${profile.role === 'ADMIN' ? 'badge-red' : profile.role === 'ORGANIZER' ? 'badge-purple' : 'badge-indigo'}`}>{profile.role}</span>
               {earnedBadges.length > 0 && <span style={{ fontSize: '0.75rem', color: '#64748B' }}>{earnedBadges.length} badge{earnedBadges.length !== 1 ? 's' : ''}</span>}
             </div>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 2, background: 'rgba(17,24,39,0.8)', border: '1px solid #334155', borderRadius: 14, padding: 4, marginBottom: 20, width: 'fit-content' }}>
+      <div style={{ display: 'flex', gap: 2, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 4, marginBottom: 20, width: 'fit-content' }}>
         {([['activity','Activity',Activity],['history','History',Trophy],['certificates','Certs',Award],['badges','Badges',Star]] as const).map(([k,l,I]) => (
           <button key={k} onClick={() => setActiveTab(k as typeof activeTab)}
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 10, fontSize: '0.8rem', fontWeight: activeTab === k ? 600 : 500, cursor: 'pointer', background: activeTab === k ? 'linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.2))' : 'transparent', border: activeTab === k ? '1px solid rgba(99,102,241,0.3)' : '1px solid transparent', color: activeTab === k ? '#a5b4fc' : '#64748B', transition: 'all 0.15s' }}>
@@ -238,12 +238,12 @@ export default function ProfilePage() {
       {/* Tab: Activity */}
       {activeTab === 'activity' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.12)', borderRadius: 20, padding: 24 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><Activity size={16} style={{ color: '#6366F1' }} />Submission Activity</h3>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><Activity size={16} style={{ color: '#6366F1' }} />Submission Activity</h3>
             <ActivityHeatmap submissions={allSubs} />
           </div>
-          <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.12)', borderRadius: 20, padding: 24 }}>
-            <h3 style={{ color: '#F8FAFC', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><TrendingUp size={16} style={{ color: '#22C55E' }} />Submissions This Week</h3>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+            <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><TrendingUp size={16} style={{ color: '#22C55E' }} />Submissions This Week</h3>
             <ResponsiveContainer width="100%" height={160}>
               <AreaChart data={trendData}>
                 <defs>
@@ -254,14 +254,14 @@ export default function ProfilePage() {
                 </defs>
                 <XAxis dataKey="day" stroke="transparent" tick={{ fill: '#475569', fontSize: 11 }} />
                 <YAxis stroke="transparent" tick={{ fill: '#475569', fontSize: 11 }} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#111827', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10 }} labelStyle={{ color: '#F8FAFC' }} />
+                <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10 }} labelStyle={{ color: 'var(--text)' }} />
                 <Area type="monotone" dataKey="count" stroke="#6366F1" strokeWidth={2} fill="url(#subGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
           {allSubs.length > 0 && (
-            <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.12)', borderRadius: 20, padding: 24 }}>
-              <h3 style={{ color: '#F8FAFC', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><Zap size={16} style={{ color: '#8B5CF6' }} />Recent Submissions</h3>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+              <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}><Zap size={16} style={{ color: '#8B5CF6' }} />Recent Submissions</h3>
               <DataTable columns={subColumns} data={allSubs.slice(0, 8) as unknown as Record<string, unknown>[]} emptyTitle="No submissions yet" rowKey={r => String(r.id)} />
             </div>
           )}
@@ -270,8 +270,8 @@ export default function ProfilePage() {
 
       {/* Tab: Contest History */}
       {activeTab === 'history' && (
-        <div style={{ background: '#1E293B', border: '1px solid rgba(99,102,241,0.12)', borderRadius: 20, padding: 24 }}>
-          <h3 style={{ color: '#F8FAFC', fontWeight: 600, marginBottom: 16 }}>Contest History</h3>
+        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 20, padding: 24 }}>
+          <h3 style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 16 }}>Contest History</h3>
           {profile.registrations && profile.registrations.length > 0 ? (
             <DataTable
               columns={historyColumns}
@@ -290,7 +290,7 @@ export default function ProfilePage() {
             ? (profile.certificates as { id: string; contest: { title: string }; rank: number | null; issuedAt: string }[]).map(c => (
                 <div key={c.id} style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08))', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 16, padding: 20 }}>
                   <div style={{ fontSize: '2rem', marginBottom: 10 }}>{c.rank === 1 ? '🥇' : c.rank === 2 ? '🥈' : c.rank === 3 ? '🥉' : '🏅'}</div>
-                  <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.9rem', marginBottom: 4 }}>{c.contest.title}</p>
+                  <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '0.9rem', marginBottom: 4 }}>{c.contest.title}</p>
                   {c.rank && <p style={{ color: '#F59E0B', fontSize: '0.8rem', marginBottom: 4 }}>Rank #{c.rank}</p>}
                   <p style={{ color: '#475569', fontSize: '0.75rem' }}>{formatDate(c.issuedAt)}</p>
                   <Link to="/certificates" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 12, color: '#a5b4fc', fontSize: '0.8rem', textDecoration: 'none' }}>Download PDF →</Link>
@@ -310,7 +310,7 @@ export default function ProfilePage() {
                 {earnedBadges.map(b => (
                   <div key={b.id} style={{ background: `${b.color}12`, border: `1px solid ${b.color}30`, borderRadius: 14, padding: 16, textAlign: 'center' }}>
                     <div style={{ fontSize: '2rem', marginBottom: 8 }}>{b.icon}</div>
-                    <p style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '0.85rem', marginBottom: 4 }}>{b.label}</p>
+                    <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '0.85rem', marginBottom: 4 }}>{b.label}</p>
                     <p style={{ color: '#64748B', fontSize: '0.7rem' }}>{b.desc}</p>
                   </div>
                 ))}

@@ -4,34 +4,37 @@ import { Home, RefreshCw } from 'lucide-react';
 export default function ServerError() {
   const navigate = useNavigate();
   return (
-    <div style={{ minHeight: '100vh', background: '#0B1120', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-      <div className="hero-grid" style={{ position: 'absolute', inset: 0, opacity: 0.3 }} />
-      <div style={{ position: 'absolute', top: '20%', right: '20%', width: 400, height: 400, borderRadius: '50%', background: 'rgba(239,68,68,0.08)', filter: 'blur(80px)' }} />
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="hero-grid" style={{ position: 'absolute', inset: 0, opacity: .2 }} />
+      <div style={{ position: 'absolute', top: '25%', right: '20%', width: 350, height: 350, borderRadius: '50%', background: 'rgba(239,68,68,.07)', filter: 'blur(80px)', pointerEvents: 'none' }} />
 
-      <div className="animate-fade-in" style={{ position: 'relative', textAlign: 'center', maxWidth: 520 }}>
-        <div style={{ marginBottom: '1.5rem', animation: 'float 4s ease-in-out infinite' }}>
+      <div className="animate-fade-in" style={{ position: 'relative', textAlign: 'center', maxWidth: 540 }}>
+        <div style={{ marginBottom: 24, animation: 'float 4s ease-in-out infinite' }}>
           <span style={{
-            fontSize: 'clamp(6rem, 20vw, 10rem)', fontWeight: 900, lineHeight: 1,
-            background: 'linear-gradient(135deg, #EF4444, #8B5CF6)',
+            fontSize: 'clamp(5rem, 20vw, 10rem)', fontWeight: 900, lineHeight: 1,
+            background: 'linear-gradient(135deg, #ef4444, #8b5cf6)',
             WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-            display: 'block', letterSpacing: '-0.05em',
+            display: 'block', letterSpacing: '-.05em',
           }}>500</span>
         </div>
-        <h1 style={{ color: '#F8FAFC', fontWeight: 800, fontSize: '1.75rem', marginBottom: '0.75rem' }}>
+
+        <h1 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: 'clamp(1.4rem,4vw,2rem)', marginBottom: 12, color: 'var(--text)' }}>
           Something went wrong
         </h1>
-        <p style={{ color: '#64748B', fontSize: '1rem', lineHeight: 1.7, margin: '0 auto 2rem', maxWidth: 380 }}>
-          Our server encountered an error. This is on us — please try again or return home.
+        <p style={{ color: 'var(--text3)', fontSize: '1rem', lineHeight: 1.7, marginBottom: 32, maxWidth: 400, margin: '0 auto 32px' }}>
+          Our server encountered an unexpected error. This is on us — please try again.
         </p>
+
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => navigate(0)} className="btn-secondary" style={{ gap: 8, padding: '0.65rem 1.5rem', fontSize: '0.9rem' }}>
+          <button onClick={() => navigate(0)} className="btn btn-secondary btn-lg" style={{ gap: 8 }}>
             <RefreshCw size={16} /> Retry
           </button>
-          <Link to="/" className="btn-primary" style={{ gap: 8, padding: '0.65rem 1.5rem', fontSize: '0.9rem' }}>
+          <Link to="/" className="btn btn-primary btn-lg" style={{ gap: 8 }}>
             <Home size={16} /> Go Home
           </Link>
         </div>
-        <p style={{ color: '#334155', fontSize: '0.8rem', marginTop: '2.5rem' }}>Error code: 500 · Internal Server Error</p>
+
+        <p style={{ color: 'var(--text5)', fontSize: '.8rem', marginTop: 32 }}>Error code: 500 · Internal Server Error</p>
       </div>
     </div>
   );
