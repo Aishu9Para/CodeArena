@@ -2,6 +2,8 @@
 
 A full-stack coding contest platform for colleges. Replaces Google Forms, WhatsApp, and spreadsheets with one organized web application.
 
+🌐 **Live Demo:** https://code-arena-eight-lime.vercel.app/
+
 ---
 
 ## Tech Stack
